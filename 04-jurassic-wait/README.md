@@ -7,6 +7,9 @@
 ├── model_pipeline/     # préparation des données et Machine Learning
 │   ├── notebook_pipeline.ipynb
 │   └── requirements.txt
+├── data/
+│   ├── raw/            # trois CSV bruts, jamais modifiés
+│   └── dictionnaire_donnees.md
 ├── backend/            # API (à venir)
 ├── frontend/           # interface (à venir)
 ├── docker-compose.yml  # MongoDB
