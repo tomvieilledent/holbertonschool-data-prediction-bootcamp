@@ -47,3 +47,26 @@ export async function predict(conditions) {
   }
   return body;
 }
+
+/** Meilleures conditions de visite calculées par le modèle (GET /best-moment). */
+export async function bestMoment() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const response = await fetch(`${API_URL}/best-moment`, { signal: controller.signal });
+    if (response.status === 503) {
+      throw new ApiError("unavailable", "Le service est momentanément indisponible. Réessayez dans un instant.");
+    }
+    if (!response.ok) throw new ApiError("server", "Une erreur est survenue. Réessayez dans un instant.");
+    const body = await response.json();
+    if (!Array.isArray(body?.moments) || body.moments.length === 0) {
+      throw new ApiError("server", "La réponse du service est incomplète. Réessayez.");
+    }
+    return body.moments[0];
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
+    throw new ApiError("network", "Le service ne répond pas. Vérifiez votre connexion puis réessayez.");
+  } finally {
+    clearTimeout(timer);
+  }
+}

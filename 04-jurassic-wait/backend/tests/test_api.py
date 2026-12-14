@@ -171,3 +171,27 @@ def test_real_mongo_document_and_recovery(mongo_client):
     assert isinstance(document["timestamp_utc"], datetime)
     assert document["input"] == CONDITIONS
     assert document["predictions"] == reponse.json()["predictions"]
+
+
+def test_best_moment_returns_lowest_average_waits(client, artefact):
+    reponse = client.get("/best-moment")
+    assert reponse.status_code == 200
+    corps = reponse.json()
+    assert corps["model_version"] == artefact["model_version"]
+    moments = corps["moments"]
+    assert len(moments) == 3
+    moyennes = [m["average_wait_time"] for m in moments]
+    assert moyennes == sorted(moyennes)
+    meilleur = moments[0]
+    assert {p["attraction_id"] for p in meilleur["predictions"]} == ATTRACTIONS
+    assert math.isclose(sum(p["predicted_wait_time"] for p in meilleur["predictions"]) / 3, meilleur["average_wait_time"])
+    # Aucune combinaison ne fait mieux : on compare à une demande /predict classique
+    autre = client.post("/predict", json={**CONDITIONS}).json()["predictions"]
+    assert meilleur["average_wait_time"] <= sum(p["predicted_wait_time"] for p in autre) / 3
+    assert len(client.app.state.prediction_logs.documents) == 1  # seul le POST a été journalisé
+
+
+def test_best_moment_unavailable_without_model(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "MODEL_PATH", tmp_path / "absent.joblib")
+    with TestClient(main.app) as c:
+        assert c.get("/best-moment").status_code == 503

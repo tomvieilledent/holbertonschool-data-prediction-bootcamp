@@ -24,6 +24,9 @@ logger = logging.getLogger("jurassic_wait")
 MODEL_PATH = Path(__file__).resolve().parent / "assets" / "jurassic_model.joblib"
 ATTRACTIONS = ("t_rex_escape", "raptor_river", "jurassic_safari")
 DEFAULT_MONGO_URI = "mongodb://127.0.0.1:27017"  # local ; sous Docker : MONGO_URI=mongodb://mongo:27017
+DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+WEATHERS = ("Sunny", "Cloudy", "Rainy", "Storm")
+HOURS = tuple(range(9, 21))
 ARTEFACT_KEYS = {"pipeline", "feature_columns", "model_name", "model_version"}
 
 
@@ -88,9 +91,45 @@ class PredictionResponse(BaseModel):
     model_version: str
 
 
+class BestMoment(BaseModel):
+    conditions: VisitConditions
+    average_wait_time: float
+    predictions: list[AttractionPrediction]
+
+
+class BestMomentResponse(BaseModel):
+    moments: list[BestMoment]
+    model_name: str
+    model_version: str
+
+
 class HealthResponse(BaseModel):
     status: str
     model_version: str | None = None
+
+
+def compute_best_moments(artifact: dict, top: int = 3) -> list[dict]:
+    """Teste toutes les combinaisons de conditions et garde celles à l'attente moyenne la plus basse."""
+    conditions = ["day_of_week", "hour", "weather", "is_school_holiday"]
+    lignes = [
+        {"attraction_id": a, "day_of_week": d, "hour": h, "weather": w, "is_school_holiday": v}
+        for d in DAYS for h in HOURS for w in WEATHERS for v in (0, 1) for a in ATTRACTIONS
+    ]
+    donnees = pd.DataFrame(lignes, columns=list(artifact["feature_columns"]))
+    donnees["wait"] = artifact["pipeline"].predict(donnees)
+    tableau = donnees.pivot_table(index=conditions, columns="attraction_id", values="wait")
+    tableau["moyenne"] = tableau[list(ATTRACTIONS)].mean(axis=1)
+    meilleurs = tableau.sort_values("moyenne", kind="stable").head(top)
+    return [
+        {
+            "conditions": dict(zip(conditions, (int(x) if isinstance(x, (int, float)) else x for x in index))),
+            "average_wait_time": float(ligne["moyenne"]),
+            "predictions": [
+                {"attraction_id": a, "predicted_wait_time": float(ligne[a])} for a in ATTRACTIONS
+            ],
+        }
+        for index, ligne in meilleurs.iterrows()
+    ]
 
 
 def _unavailable() -> JSONResponse:
@@ -109,6 +148,21 @@ def health(request: Request):
     if artifact is None:
         return JSONResponse(status_code=503, content={"status": "unavailable", "model_version": None})
     return {"status": "ok", "model_version": artifact["model_version"]}
+
+
+@app.get("/best-moment", response_model=BestMomentResponse)
+def best_moment(request: Request):
+    """Meilleures conditions de visite selon le modèle. Calcul unique, mis en cache, non journalisé."""
+    artifact = request.app.state.artifact
+    if artifact is None:
+        return _unavailable()
+    if getattr(request.app.state, "best_moments", None) is None:
+        request.app.state.best_moments = compute_best_moments(artifact)
+    return {
+        "moments": request.app.state.best_moments,
+        "model_name": artifact["model_name"],
+        "model_version": artifact["model_version"],
+    }
 
 
 @app.post("/predict", response_model=PredictionResponse)

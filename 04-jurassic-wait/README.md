@@ -68,6 +68,7 @@ Documentation interactive : http://127.0.0.1:8000/docs
 | Route | Rôle |
 |---|---|
 | `GET /health` | `{"status": "ok", "model_version": ...}` si le modèle est chargé, sinon 503 |
+| `GET /best-moment` | 3 meilleures combinaisons jour/heure/météo/vacances (attente moyenne la plus basse), non journalisé |
 | `POST /predict` | corps `day_of_week`, `hour` (9-20), `weather`, `is_school_holiday` (0/1) ; renvoie 3 estimations |
 
 Le modèle (`backend/assets/jurassic_model.joblib`) est chargé une fois au démarrage. Aucun entraînement dans l'API.
