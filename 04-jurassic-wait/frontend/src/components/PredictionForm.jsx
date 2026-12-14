@@ -1,4 +1,5 @@
 import { DAYS, WEATHERS } from "../constants.js";
+import WeatherIcon from "./WeatherIcon.jsx";
 
 const ring = "focus-within:ring-2 focus-within:ring-amber-park focus-within:ring-offset-1";
 
@@ -34,7 +35,7 @@ export default function PredictionForm({ values, onChange, onSubmit, loading }) 
         <div>
           <label htmlFor="hour" className="flex items-baseline justify-between text-sm font-extrabold uppercase tracking-wide text-jungle-900">
             Heure d'arrivée
-            <output htmlFor="hour" className="text-2xl font-extrabold tabular-nums text-jungle-900">
+            <output htmlFor="hour" className="text-2xl font-extrabold normal-case tabular-nums text-jungle-900">
               {values.hour} h
             </output>
           </label>
@@ -68,7 +69,7 @@ export default function PredictionForm({ values, onChange, onSubmit, loading }) 
                   className="peer sr-only"
                 />
                 <span className="flex flex-col items-center gap-1 rounded-xl border-2 border-jungle-900/30 bg-white px-3 py-3 text-sm font-bold text-slate-700 shadow-[0_3px_0_#cbd5c8] transition hover:-translate-y-0.5 hover:border-jungle-900 peer-checked:translate-y-0.5 peer-checked:border-jungle-900 peer-checked:bg-amber-park peer-checked:text-jungle-950 peer-checked:shadow-[0_1px_0_#0d1f17]">
-                  <span className="text-2xl" aria-hidden="true">{w.icon}</span>
+                  <WeatherIcon type={w.value} />
                   {w.label}
                 </span>
               </label>
