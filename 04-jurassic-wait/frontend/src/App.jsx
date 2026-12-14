@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
-import { ApiError, predict } from "./api.js";
+import { ApiError, bestMoment, predict } from "./api.js";
 import BestMoment from "./components/BestMoment.jsx";
 import AttractionCard from "./components/AttractionCard.jsx";
 import { ParkBanner } from "./components/illustrations.jsx";
+import { BoltIcon, ClockIcon, FootprintIcon, TicketIcon } from "./components/SiteIcons.jsx";
 import PredictionForm from "./components/PredictionForm.jsx";
 import { ATTRACTIONS } from "./constants.js";
 
@@ -13,7 +14,6 @@ export default function App() {
   const [status, setStatus] = useState("idle"); // idle | loading | success | error
   const [byAttraction, setByAttraction] = useState({});
   const [error, setError] = useState("");
-  const [flash, setFlash] = useState(0); // relance l'animation du formulaire
   const busy = useRef(false); // bloque les doubles envois avant même le re-rendu
 
   const bestId =
@@ -21,36 +21,63 @@ export default function App() {
       ? ATTRACTIONS.reduce((best, a) => (byAttraction[a.id] < byAttraction[best.id] ? a : best)).id
       : null;
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (busy.current) return;
-    busy.current = true;
+  async function runPrediction(conditions) {
     setStatus("loading");
     setError("");
     setByAttraction({}); // jamais d'anciennes estimations présentées comme neuves
 
     // Valeurs conformes au contrat de POST /predict
     const payload = {
-      day_of_week: values.day_of_week,
-      hour: Number(values.hour),
-      weather: values.weather,
-      is_school_holiday: Number(values.is_school_holiday),
+      day_of_week: conditions.day_of_week,
+      hour: Number(conditions.hour),
+      weather: conditions.weather,
+      is_school_holiday: Number(conditions.is_school_holiday),
     };
 
+    const body = await predict(payload);
+    const received = Object.fromEntries(body.predictions.map((p) => [p.attraction_id, p.predicted_wait_time]));
+    if (!ATTRACTIONS.every((a) => Number.isFinite(received[a.id]))) {
+      throw new ApiError("server", "La réponse du service est incomplète. Réessayez.");
+    }
+    setByAttraction(received);
+    setStatus("success");
+  }
+
+  // Un seul envoi à la fois, pour le formulaire comme pour « Meilleur moment ? »
+  async function guarded(task) {
+    if (busy.current) return;
+    busy.current = true;
     try {
-      const body = await predict(payload);
-      const received = Object.fromEntries(body.predictions.map((p) => [p.attraction_id, p.predicted_wait_time]));
-      if (!ATTRACTIONS.every((a) => Number.isFinite(received[a.id]))) {
-        throw new ApiError("server", "La réponse du service est incomplète. Réessayez.");
-      }
-      setByAttraction(received);
-      setStatus("success");
+      await task();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Une erreur inattendue est survenue. Réessayez.");
       setStatus("error");
     } finally {
       busy.current = false;
     }
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    return guarded(() => runPrediction(values));
+  }
+
+  function handleBestMoment() {
+    return guarded(async () => {
+      setStatus("loading");
+      setError("");
+      setByAttraction({});
+      const { conditions: c } = await bestMoment();
+      const next = {
+        day_of_week: c.day_of_week,
+        hour: String(c.hour),
+        weather: c.weather,
+        is_school_holiday: String(c.is_school_holiday),
+      };
+      setValues(next);
+      await runPrediction(next);
+      setTimeout(() => document.getElementById("results-title")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    });
   }
 
   return (
@@ -73,15 +100,23 @@ export default function App() {
 
       <main className="mx-auto max-w-5xl space-y-10 px-4 py-10">
         <ul className="-mt-2 flex flex-wrap justify-center gap-3 text-sm font-bold text-jungle-950" aria-label="Informations pratiques">
-          {["🕘 Ouvert de 9 h à 20 h", "🦖 3 attractions", "⚡ Estimation instantanée"].map((chip, i) => (
-            <li key={chip} className="chip-float rounded-full border-2 border-jungle-950 bg-amber-park px-4 py-1.5 shadow-[0_3px_0_#0d1f17]" style={{ animationDelay: `${i * 0.4}s` }}>
-              {chip}
+          {[
+            [ClockIcon, "Ouvert de 9 h à 20 h"],
+            [FootprintIcon, "3 attractions"],
+            [BoltIcon, "Estimation instantanée"],
+          ].map(([Icon, label], i) => (
+            <li key={label} className="chip-float flex items-center gap-2 rounded-full border-2 border-jungle-950 bg-amber-park px-4 py-1.5 shadow-[0_3px_0_#0d1f17]" style={{ animationDelay: `${i * 0.4}s` }}>
+              <Icon />
+              {label}
             </li>
           ))}
         </ul>
 
-        <section key={flash} aria-labelledby="form-title" className={`${flash ? "ticket-flash " : ""}ticket relative rounded-3xl border-4 border-amber-park bg-amber-50 p-5 shadow-[0_8px_0_#b9770e] sm:p-8`}>
-          <h2 id="form-title" className="mb-6 text-2xl font-extrabold text-jungle-900">🎟️ Votre visite</h2>
+        <section aria-labelledby="form-title" className="ticket relative rounded-3xl border-4 border-amber-park bg-amber-50 p-5 shadow-[0_8px_0_#b9770e] sm:p-8">
+          <h2 id="form-title" className="mb-6 flex items-center gap-3 text-2xl font-extrabold text-jungle-900">
+            <TicketIcon />
+            Votre visite
+          </h2>
           <PredictionForm values={values} onChange={setValues} onSubmit={handleSubmit} loading={status === "loading"} />
         </section>
 
@@ -124,20 +159,7 @@ export default function App() {
       <footer className="mx-auto max-w-5xl px-4 pb-10 text-sm text-stone-300">
         <span>Jurassic Wait, projet pédagogique. Aucune donnée personnelle n'est collectée.</span>
         <span className="mx-2" aria-hidden="true">·</span>
-        <BestMoment
-          onApply={(c) => {
-            setValues({
-              day_of_week: c.day_of_week,
-              hour: String(c.hour),
-              weather: c.weather,
-              is_school_holiday: String(c.is_school_holiday),
-            });
-            setStatus("idle"); // les anciennes estimations ne correspondent plus aux réglages
-            setByAttraction({});
-            setFlash((n) => n + 1);
-            document.getElementById("form-title")?.scrollIntoView({ behavior: "smooth", block: "center" });
-          }}
-        />
+        <BestMoment onClick={handleBestMoment} disabled={status === "loading"} />
       </footer>
     </div>
   );

@@ -1,4 +1,5 @@
 import { DAYS, WEATHERS } from "../constants.js";
+import DinoIcon from "./DinoIcon.jsx";
 import WeatherIcon from "./WeatherIcon.jsx";
 
 const ring = "focus-within:ring-2 focus-within:ring-amber-park focus-within:ring-offset-1";
@@ -98,10 +99,13 @@ export default function PredictionForm({ values, onChange, onSubmit, loading }) 
       <button
         type="submit"
         disabled={loading}
-        className="btn-go w-full rounded-2xl border-2 border-jungle-950 bg-jungle-900 px-7 py-4 text-lg font-extrabold text-white shadow-[0_6px_0_#06120c] transition hover:-translate-y-0.5 hover:bg-jungle-700 active:translate-y-1 active:shadow-[0_2px_0_#06120c]
+        className="btn-go group w-full rounded-2xl border-2 border-jungle-950 bg-jungle-900 px-7 py-4 text-lg font-extrabold text-white shadow-[0_6px_0_#06120c] transition hover:-translate-y-0.5 hover:bg-jungle-700 active:translate-y-1 active:shadow-[0_2px_0_#06120c]
                    focus:outline-none focus:ring-2 focus:ring-amber-park focus:ring-offset-2 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
       >
-        {loading ? "Calcul des estimations…" : "🦕 Estimer les temps d'attente"}
+        <span className="flex items-center justify-center gap-3">
+          <DinoIcon />
+          {loading ? "Calcul des estimations…" : "Estimer les temps d'attente"}
+        </span>
       </button>
     </form>
   );

@@ -99,3 +99,6 @@ body {
 
 @keyframes ticket-flash { 0% { box-shadow: 0 0 0 0 rgba(242, 169, 59, .9), 0 8px 0 #b9770e; } 100% { box-shadow: 0 0 0 28px rgba(242, 169, 59, 0), 0 8px 0 #b9770e; } }
 .ticket-flash { animation: ticket-flash .9s ease-out; }
+
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px) rotate(-4deg); } 70% { transform: translateY(0) rotate(2deg); } }
+.btn-go:hover .dino-icon:not(:disabled) { animation: hop .6s ease-in-out infinite; }
