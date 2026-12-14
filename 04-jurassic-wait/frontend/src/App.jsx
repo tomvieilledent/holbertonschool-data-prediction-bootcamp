@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ApiError, predict } from "./api.js";
 import AttractionCard from "./components/AttractionCard.jsx";
+import { ParkBanner } from "./components/illustrations.jsx";
 import PredictionForm from "./components/PredictionForm.jsx";
 import { ATTRACTIONS } from "./constants.js";
 
@@ -12,6 +13,11 @@ export default function App() {
   const [byAttraction, setByAttraction] = useState({});
   const [error, setError] = useState("");
   const busy = useRef(false); // bloque les doubles envois avant même le re-rendu
+
+  const bestId =
+    status === "success"
+      ? ATTRACTIONS.reduce((best, a) => (byAttraction[a.id] < byAttraction[best.id] ? a : best)).id
+      : null;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -47,19 +53,23 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-stone-100 text-slate-900">
-      <header className="bg-jungle-950 text-white">
-        <div className="mx-auto max-w-5xl px-4 py-10 sm:py-14">
-          <p className="text-sm font-semibold uppercase tracking-widest text-amber-park">Jurassic Wait</p>
-          <h1 className="mt-2 text-3xl font-extrabold sm:text-5xl">Préparez votre aventure</h1>
-          <p className="mt-4 max-w-2xl text-base text-stone-200 sm:text-lg">
-            Indiquez le jour, l'heure et la météo de votre visite : nous estimons le temps d'attente aux
-            trois attractions du parc pour vous aider à choisir la plus calme.
+      <header className="relative isolate overflow-hidden bg-jungle-950 text-white">
+        <ParkBanner />
+        <div className="absolute inset-0 bg-gradient-to-t from-jungle-950/70 via-jungle-950/10 to-transparent" aria-hidden="true" />
+        <div className="hero-in relative mx-auto max-w-5xl px-4 pb-16 pt-14 sm:pb-24 sm:pt-20">
+          <p className="inline-block rounded-full bg-black/30 px-3 py-1 text-xs font-bold uppercase tracking-widest text-amber-park backdrop-blur">
+            Parc d'attractions Jurassic Wait
+          </p>
+          <h1 className="mt-4 text-4xl font-extrabold drop-shadow-lg sm:text-6xl">Préparez votre aventure</h1>
+          <p className="mt-4 max-w-2xl text-base text-stone-100 drop-shadow sm:text-lg">
+            Indiquez le jour, l'heure et la météo de votre visite : nous estimons le temps d'attente aux trois
+            attractions du parc pour vous aider à choisir la plus calme.
           </p>
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-8">
-        <section aria-labelledby="form-title" className="rounded-2xl bg-white p-5 shadow-sm sm:p-7">
+        <section aria-labelledby="form-title" className="relative z-10 -mt-14 rounded-2xl bg-white p-5 shadow-xl sm:-mt-20 sm:p-7">
           <h2 id="form-title" className="mb-5 text-xl font-bold text-jungle-900">Votre visite</h2>
           <PredictionForm values={values} onChange={setValues} onSubmit={handleSubmit} loading={status === "loading"} />
         </section>
@@ -81,9 +91,16 @@ export default function App() {
           <h2 id="results-title" className="mb-4 text-xl font-bold text-jungle-900">
             {status === "success" ? "Temps d'attente estimés" : "Nos trois attractions"}
           </h2>
-          <div className="grid gap-4 md:grid-cols-3">
-            {ATTRACTIONS.map((a) => (
-              <AttractionCard key={a.id} attraction={a} minutes={status === "success" ? byAttraction[a.id] : undefined} />
+          <div className="grid gap-5 md:grid-cols-3">
+            {ATTRACTIONS.map((a, i) => (
+              <AttractionCard
+                key={a.id}
+                index={i}
+                attraction={a}
+                loading={status === "loading"}
+                best={status === "success" && a.id === bestId}
+                minutes={status === "success" ? byAttraction[a.id] : undefined}
+              />
             ))}
           </div>
           <p className="mt-4 rounded-lg border border-amber-park/50 bg-amber-50 p-3 text-sm text-amber-950">

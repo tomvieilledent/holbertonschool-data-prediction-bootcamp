@@ -9,10 +9,10 @@ export const DAYS = [
 ];
 
 export const WEATHERS = [
-  { value: "Sunny", label: "Ensoleillé" },
-  { value: "Cloudy", label: "Nuageux" },
-  { value: "Rainy", label: "Pluvieux" },
-  { value: "Storm", label: "Orageux" },
+  { value: "Sunny", icon: "☀️", label: "Ensoleillé" },
+  { value: "Cloudy", icon: "☁️", label: "Nuageux" },
+  { value: "Rainy", icon: "🌧️", label: "Pluvieux" },
+  { value: "Storm", icon: "⛈️", label: "Orageux" },
 ];
 
 export const HOURS = Array.from({ length: 12 }, (_, i) => 9 + i);

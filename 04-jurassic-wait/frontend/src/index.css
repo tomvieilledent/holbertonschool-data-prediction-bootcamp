@@ -7,3 +7,33 @@
   --color-jungle-700: #2c5e3f;
   --color-amber-park: #f2a93b;
 }
+
+/* Animations (désactivées si l'utilisateur préfère moins de mouvement) */
+@keyframes drift-a { from { transform: translateX(-40px); } to { transform: translateX(120px); } }
+@keyframes drift-b { from { transform: translateX(60px); } to { transform: translateX(-100px); } }
+@keyframes glow { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes fly { from { transform: translateX(-60px); } to { transform: translateX(260px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes shimmer { from { background-position: -200px 0; } to { background-position: 200px 0; } }
+@keyframes waves { from { transform: translateX(0); } to { transform: translateX(-56px); } }
+
+.cloud-a { animation: drift-a 40s ease-in-out infinite alternate; }
+.cloud-b { animation: drift-b 55s ease-in-out infinite alternate; }
+.sun-glow { animation: glow 4s ease-in-out infinite; }
+.fly-a { animation: fly 22s linear infinite alternate; }
+.fly-b { animation: fly 30s linear infinite alternate-reverse; }
+.smoke { animation: glow 6s ease-in-out infinite; }
+.wave-drift { animation: waves 2.4s linear infinite; }
+.card-in { animation: rise .6s ease both; }
+.badge-pop { animation: pop .45s ease both; }
+.hero-in { animation: rise .8s ease both; }
+.shimmer {
+  background: linear-gradient(90deg, #e7e5e4 25%, #f5f5f4 50%, #e7e5e4 75%);
+  background-size: 400px 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
