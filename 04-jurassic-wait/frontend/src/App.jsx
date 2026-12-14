@@ -52,11 +52,12 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-100 text-slate-900">
+    <div className="min-h-screen text-slate-900">
       <header className="relative isolate overflow-hidden bg-jungle-950 text-white">
         <ParkBanner />
         <div className="absolute inset-0 bg-gradient-to-t from-jungle-950/70 via-jungle-950/10 to-transparent" aria-hidden="true" />
-        <div className="hero-in relative mx-auto max-w-5xl px-4 pb-16 pt-14 sm:pb-24 sm:pt-20">
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1f17] to-transparent" aria-hidden="true" />
+        <div className="hero-in relative mx-auto max-w-5xl px-4 pb-36 pt-14 sm:pb-48 sm:pt-20">
           <p className="inline-block rounded-full bg-black/30 px-3 py-1 text-xs font-bold uppercase tracking-widest text-amber-park backdrop-blur">
             Parc d'attractions Jurassic Wait
           </p>
@@ -68,9 +69,17 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8">
-        <section aria-labelledby="form-title" className="relative z-10 -mt-14 rounded-2xl bg-white p-5 shadow-xl sm:-mt-20 sm:p-7">
-          <h2 id="form-title" className="mb-5 text-xl font-bold text-jungle-900">Votre visite</h2>
+      <main className="mx-auto max-w-5xl space-y-10 px-4 py-10">
+        <ul className="-mt-2 flex flex-wrap justify-center gap-3 text-sm font-bold text-jungle-950" aria-label="Informations pratiques">
+          {["🕘 Ouvert de 9 h à 20 h", "🦖 3 attractions", "⚡ Estimation instantanée"].map((chip, i) => (
+            <li key={chip} className="chip-float rounded-full border-2 border-jungle-950 bg-amber-park px-4 py-1.5 shadow-[0_3px_0_#0d1f17]" style={{ animationDelay: `${i * 0.4}s` }}>
+              {chip}
+            </li>
+          ))}
+        </ul>
+
+        <section aria-labelledby="form-title" className="ticket relative rounded-3xl border-4 border-amber-park bg-amber-50 p-5 shadow-[0_8px_0_#b9770e] sm:p-8">
+          <h2 id="form-title" className="mb-6 text-2xl font-extrabold text-jungle-900">🎟️ Votre visite</h2>
           <PredictionForm values={values} onChange={setValues} onSubmit={handleSubmit} loading={status === "loading"} />
         </section>
 
@@ -83,12 +92,12 @@ export default function App() {
             </div>
           )}
           {status === "loading" && (
-            <p className="rounded-xl bg-white p-4 text-slate-700 shadow-sm">Calcul des estimations…</p>
+            <p className="rounded-2xl border-2 border-white/30 bg-white/90 p-4 font-semibold text-slate-800 shadow">Calcul des estimations…</p>
           )}
         </div>
 
         <section aria-labelledby="results-title">
-          <h2 id="results-title" className="mb-4 text-xl font-bold text-jungle-900">
+          <h2 id="results-title" className="mb-5 text-2xl font-extrabold text-white drop-shadow">
             {status === "success" ? "Temps d'attente estimés" : "Nos trois attractions"}
           </h2>
           <div className="grid gap-5 md:grid-cols-3">
@@ -103,14 +112,14 @@ export default function App() {
               />
             ))}
           </div>
-          <p className="mt-4 rounded-lg border border-amber-park/50 bg-amber-50 p-3 text-sm text-amber-950">
+          <p className="mt-6 rounded-xl border-2 border-amber-park bg-amber-50 p-3 text-sm font-medium text-amber-950">
             Ces durées sont des estimations calculées à partir de données fictives : elles ne garantissent
             pas l'attente réelle, qui peut varier.
           </p>
         </section>
       </main>
 
-      <footer className="mx-auto max-w-5xl px-4 pb-8 text-sm text-slate-500">
+      <footer className="mx-auto max-w-5xl px-4 pb-10 text-sm text-stone-300">
         Jurassic Wait, projet pédagogique. Aucune donnée personnelle n'est collectée.
       </footer>
     </div>

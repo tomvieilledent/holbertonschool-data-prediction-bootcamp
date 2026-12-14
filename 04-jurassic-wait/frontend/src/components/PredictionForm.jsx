@@ -10,7 +10,7 @@ export default function PredictionForm({ values, onChange, onSubmit, loading }) 
     <form onSubmit={onSubmit} aria-busy={loading} className="space-y-6">
       <fieldset disabled={loading} className="space-y-6 disabled:opacity-70">
         <div>
-          <legend className="text-sm font-semibold text-slate-700">Jour de la visite</legend>
+          <legend className="text-sm font-extrabold uppercase tracking-wide text-jungle-900">Jour de la visite</legend>
           <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-7">
             {DAYS.map((d) => (
               <label key={d.value} className={`relative cursor-pointer ${ring} rounded-lg`}>
@@ -23,7 +23,7 @@ export default function PredictionForm({ values, onChange, onSubmit, loading }) 
                   onChange={() => set("day_of_week", d.value)}
                   className="peer sr-only"
                 />
-                <span className="block rounded-lg border border-jungle-700/25 bg-white px-2 py-2 text-center text-sm font-medium text-slate-700 transition hover:border-jungle-700 peer-checked:border-jungle-900 peer-checked:bg-jungle-900 peer-checked:text-white">
+                <span className="block rounded-lg border-2 border-jungle-900/30 bg-white px-2 py-2.5 text-center text-sm font-bold text-slate-700 shadow-[0_3px_0_#cbd5c8] transition hover:-translate-y-0.5 hover:border-jungle-900 peer-checked:translate-y-0.5 peer-checked:border-jungle-900 peer-checked:bg-amber-park peer-checked:text-jungle-950 peer-checked:shadow-[0_1px_0_#0d1f17]">
                   <span aria-hidden="true">{d.label.slice(0, 3)}.</span>
                 </span>
               </label>
@@ -32,7 +32,7 @@ export default function PredictionForm({ values, onChange, onSubmit, loading }) 
         </div>
 
         <div>
-          <label htmlFor="hour" className="flex items-baseline justify-between text-sm font-semibold text-slate-700">
+          <label htmlFor="hour" className="flex items-baseline justify-between text-sm font-extrabold uppercase tracking-wide text-jungle-900">
             Heure d'arrivée
             <output htmlFor="hour" className="text-2xl font-extrabold tabular-nums text-jungle-900">
               {values.hour} h
@@ -55,7 +55,7 @@ export default function PredictionForm({ values, onChange, onSubmit, loading }) 
         </div>
 
         <div>
-          <legend className="text-sm font-semibold text-slate-700">Météo</legend>
+          <legend className="text-sm font-extrabold uppercase tracking-wide text-jungle-900">Météo</legend>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {WEATHERS.map((w) => (
               <label key={w.value} className={`relative cursor-pointer ${ring} rounded-xl`}>
@@ -67,7 +67,7 @@ export default function PredictionForm({ values, onChange, onSubmit, loading }) 
                   onChange={() => set("weather", w.value)}
                   className="peer sr-only"
                 />
-                <span className="flex flex-col items-center gap-1 rounded-xl border border-jungle-700/25 bg-white px-3 py-3 text-sm font-medium text-slate-700 transition hover:border-jungle-700 peer-checked:border-jungle-900 peer-checked:bg-jungle-900 peer-checked:text-white">
+                <span className="flex flex-col items-center gap-1 rounded-xl border-2 border-jungle-900/30 bg-white px-3 py-3 text-sm font-bold text-slate-700 shadow-[0_3px_0_#cbd5c8] transition hover:-translate-y-0.5 hover:border-jungle-900 peer-checked:translate-y-0.5 peer-checked:border-jungle-900 peer-checked:bg-amber-park peer-checked:text-jungle-950 peer-checked:shadow-[0_1px_0_#0d1f17]">
                   <span className="text-2xl" aria-hidden="true">{w.icon}</span>
                   {w.label}
                 </span>
@@ -76,8 +76,8 @@ export default function PredictionForm({ values, onChange, onSubmit, loading }) 
           </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-jungle-700/20 bg-stone-50 px-4 py-3">
-          <span id="holiday-label" className="text-sm font-semibold text-slate-700">Vacances scolaires</span>
+        <div className="flex items-center justify-between rounded-xl border-2 border-dashed border-jungle-900/30 bg-white/70 px-4 py-3">
+          <span id="holiday-label" className="text-sm font-extrabold uppercase tracking-wide text-jungle-900">Vacances scolaires</span>
           <button
             type="button"
             role="switch"
@@ -97,10 +97,10 @@ export default function PredictionForm({ values, onChange, onSubmit, loading }) 
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-xl bg-jungle-900 px-6 py-3.5 text-base font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-jungle-700
+        className="btn-go w-full rounded-2xl border-2 border-jungle-950 bg-jungle-900 px-7 py-4 text-lg font-extrabold text-white shadow-[0_6px_0_#06120c] transition hover:-translate-y-0.5 hover:bg-jungle-700 active:translate-y-1 active:shadow-[0_2px_0_#06120c]
                    focus:outline-none focus:ring-2 focus:ring-amber-park focus:ring-offset-2 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
       >
-        {loading ? "Calcul des estimations…" : "Estimer les temps d'attente"}
+        {loading ? "Calcul des estimations…" : "🦕 Estimer les temps d'attente"}
       </button>
     </form>
   );

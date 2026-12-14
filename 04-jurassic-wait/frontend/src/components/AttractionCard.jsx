@@ -36,7 +36,7 @@ export default function AttractionCard({ attraction, minutes, loading, best, ind
 
   return (
     <article
-      className="card-in group flex flex-col overflow-hidden rounded-2xl border border-jungle-700/15 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+      className={`card-in group flex flex-col overflow-hidden rounded-3xl border-4 bg-white transition hover:-translate-y-2 hover:-rotate-1 ${attraction.accent.border} ${attraction.accent.shadow}`}
       style={{ animationDelay: `${index * 90}ms` }}
     >
       <div className="relative h-40 overflow-hidden sm:h-44">
@@ -51,7 +51,7 @@ export default function AttractionCard({ attraction, minutes, loading, best, ind
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-bold text-jungle-900">{attraction.name}</h3>
+        <h3 className="text-xl font-extrabold text-jungle-900">{attraction.name}</h3>
         <p className="mt-1 flex-1 text-sm text-slate-600">{attraction.description}</p>
 
         <div className="mt-4" aria-live="polite">
