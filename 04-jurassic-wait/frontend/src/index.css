@@ -96,3 +96,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+@keyframes ticket-flash { 0% { box-shadow: 0 0 0 0 rgba(242, 169, 59, .9), 0 8px 0 #b9770e; } 100% { box-shadow: 0 0 0 28px rgba(242, 169, 59, 0), 0 8px 0 #b9770e; } }
+.ticket-flash { animation: ticket-flash .9s ease-out; }

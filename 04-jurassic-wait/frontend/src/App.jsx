@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ApiError, predict } from "./api.js";
+import BestMoment from "./components/BestMoment.jsx";
 import AttractionCard from "./components/AttractionCard.jsx";
 import { ParkBanner } from "./components/illustrations.jsx";
 import PredictionForm from "./components/PredictionForm.jsx";
@@ -12,6 +13,7 @@ export default function App() {
   const [status, setStatus] = useState("idle"); // idle | loading | success | error
   const [byAttraction, setByAttraction] = useState({});
   const [error, setError] = useState("");
+  const [flash, setFlash] = useState(0); // relance l'animation du formulaire
   const busy = useRef(false); // bloque les doubles envois avant même le re-rendu
 
   const bestId =
@@ -78,7 +80,7 @@ export default function App() {
           ))}
         </ul>
 
-        <section aria-labelledby="form-title" className="ticket relative rounded-3xl border-4 border-amber-park bg-amber-50 p-5 shadow-[0_8px_0_#b9770e] sm:p-8">
+        <section key={flash} aria-labelledby="form-title" className={`${flash ? "ticket-flash " : ""}ticket relative rounded-3xl border-4 border-amber-park bg-amber-50 p-5 shadow-[0_8px_0_#b9770e] sm:p-8`}>
           <h2 id="form-title" className="mb-6 text-2xl font-extrabold text-jungle-900">🎟️ Votre visite</h2>
           <PredictionForm values={values} onChange={setValues} onSubmit={handleSubmit} loading={status === "loading"} />
         </section>
@@ -120,7 +122,22 @@ export default function App() {
       </main>
 
       <footer className="mx-auto max-w-5xl px-4 pb-10 text-sm text-stone-300">
-        Jurassic Wait, projet pédagogique. Aucune donnée personnelle n'est collectée.
+        <span>Jurassic Wait, projet pédagogique. Aucune donnée personnelle n'est collectée.</span>
+        <span className="mx-2" aria-hidden="true">·</span>
+        <BestMoment
+          onApply={(c) => {
+            setValues({
+              day_of_week: c.day_of_week,
+              hour: String(c.hour),
+              weather: c.weather,
+              is_school_holiday: String(c.is_school_holiday),
+            });
+            setStatus("idle"); // les anciennes estimations ne correspondent plus aux réglages
+            setByAttraction({});
+            setFlash((n) => n + 1);
+            document.getElementById("form-title")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }}
+        />
       </footer>
     </div>
   );
